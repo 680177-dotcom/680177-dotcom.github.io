@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyFlix - ดูหนังออนไลน์</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Arial', sans-serif; background-color: #141414; color: #fff; }
+    header { background-color: #111; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+    nav a { color: #fff; text-decoration: none; margin: 0 15px; font-weight: bold; }
+    nav a:hover { color: #e50914; }
+    .container { padding: 20px; }
+    h2 { margin-bottom: 15px; }
+    .movies { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+    .movie { background-color: #222; padding: 10px; border-radius: 8px; position: relative; }
+    .movie img { width: 100%; border-radius: 8px; }
+    .movie-title { margin-top: 10px; font-weight: bold; }
+    .buttons { margin-top: 8px; display: flex; gap: 10px; }
+    button { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; }
+    .watch-btn { background-color: #e50914; color: #fff; }
+    .share-btn { background-color: #555; color: #fff; }
+    footer { text-align: center; padding: 20px; background-color: #111; margin-top: 40px; color: #aaa; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MyFlix</h1>
+    <nav>
+      <a href="#home">หน้าแรก</a>
+      <a href="#recommend">แนะนำ</a>
+      <a href="#history">ประวัติการดู</a>
+      <a href="#search">ค้นหา</a>
+    </nav>
+  </header>
+
+  <div class="container" id="home">
+    <h2>ภาพยนตร์ยอดนิยม</h2>
+    <div class="movies" id="popular-movies"></div>
+  </div>
+
+  <div class="container" id="recommend">
+    <h2>แนะนำสำหรับคุณ</h2>
+    <div class="movies" id="recommended-movies"></div>
+  </div>
+
+  <div class="container" id="history">
+    <h2>ประวัติการดู</h2>
+    <div class="movies" id="history-movies"></div>
+  </div>
+
+  <footer>
+    &copy; 2025 MyFlix. สร้างเพื่อการศึกษาเท่านั้น.
+  </footer>
+
+  <script>
+    const sampleMovies = [
+      { title: "Inception", img: "https://via.placeholder.com/200x300?text=Inception" },
+      { title: "Interstellar", img: "https://via.placeholder.com/200x300?text=Interstellar" },
+      { title: "The Dark Knight", img: "https://via.placeholder.com/200x300?text=Dark+Knight" },
+      { title: "Avengers: Endgame", img: "https://via.placeholder.com/200x300?text=Endgame" }
+    ];
+
+    function renderMovies(containerId, movies) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      movies.forEach(movie => {
+        const div = document.createElement('div');
+        div.className = 'movie';
+        div.innerHTML = `
+          <img src="${movie.img}" alt="${movie.title}">
+          <div class="movie-title">${movie.title}</div>
+          <div class="buttons">
+            <button class="watch-btn" onclick="watchMovie('${movie.title}')">ดูเลย</button>
+            <button class="share-btn" onclick="shareMovie('${movie.title}')">แชร์</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function watchMovie(title) {
+      alert("กำลังเล่น: " + title);
+      let history = JSON.parse(localStorage.getItem('watchHistory')) || [];
+      if (!history.includes(title)) {
+        history.push(title);
+        localStorage.setItem('watchHistory', JSON.stringify(history));
+        loadHistory();
+      }
+    }
+
+    function shareMovie(title) {
+      const url = encodeURIComponent(window.location.href + "?movie=" + title);
+      const shareText = `ฉันแนะนำให้ดูเรื่อง "${title}" บน MyFlix!`;
+      if (navigator.share) {
+        navigator.share({ title: "แชร์ภาพยนตร์", text: shareText, url });
+      } else {
+        prompt("คัดลอกลิงก์เพื่อแชร์:", window.location.href + "?movie=" + title);
+      }
+    }
+
+    function loadHistory() {
+      const historyTitles = JSON.parse(localStorage.getItem('watchHistory')) || [];
+      const historyMovies = sampleMovies.filter(m => historyTitles.includes(m.title));
+      renderMovies("history-movies", historyMovies);
+    }
+
+    // Load all sections
+    renderMovies("popular-movies", sampleMovies);
+    renderMovies("recommended-movies", sampleMovies.reverse());
+    loadHistory();
+  </script>
+</body>
+</html>
